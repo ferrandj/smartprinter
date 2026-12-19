@@ -1,0 +1,6 @@
+build/
+*.apk
+*.keystore
+test/lib/
+.DS_Store
+*.idsig
