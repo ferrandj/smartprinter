@@ -4,7 +4,7 @@ Mini-application Android qui remplace l'application HP officielle pour les
 **imprimantes HP réseau compatibles LEDM/CDM** (dont HP+ / Instant Ink), en parlant **uniquement au
 réseau local**. Aucun compte HP, aucun cloud, aucune donnée envoyée dehors.
 
-Code écrit de zéro (Java natif, aucune dépendance, 41 Ko d'APK), à partir des
+Code écrit de zéro (Java natif, aucune dépendance, 109 Ko d'APK), à partir des
 protocoles réseau publics ou observés de ces imprimantes : LEDM
 (`/DevMgmt/*.xml`), CDM (`https://<ip>/cdm/…`), eSCL (scan) et IPP
 (impression). Aucun code repris d'un autre projet.
@@ -25,13 +25,28 @@ une version Play Store.
 
 ## Ce que fait l'application
 
-- **Accueil** : modèle, numéro de série, firmware, état, alertes, niveaux
-  d'encre noir/couleur avec pages restantes quand le firmware les donne,
-  compteurs de pages, solde Instant Ink reconstitué.
-- **Scan** : vitre ou chargeur, 200/300/600 dpi, couleur ou gris, PDF ou
-  JPEG, enregistré dans `Téléchargements / SmartPrinter Scans`, puis partage proposé.
-- **Imprimer** : PDF ou image, en **IPP direct** vers l'imprimante, ou via le
-  **framework d'impression d'Android** en repli si le firmware refuse le direct.
+Interface moderne (clair/sombre selon le téléphone, navigation du bas),
+**français / anglais / espagnol** selon la langue de l'appareil, anglais
+par défaut. Tous les états et alertes de l'imprimante sont traduits en
+phrases claires ; les codes bruts ne vivent que dans le Diagnostic.
+
+- **Accueil** : état en grand, anneaux d'encre noir/couleur avec pages
+  restantes quand le firmware les donne, alertes, compteurs, forfait pages
+  reconstitué, informations de l'appareil.
+- **Scan** : vitre ou chargeur, 200/300/600 dpi, couleur ou gris. Chaque page
+  s'affiche en **aperçu avant enregistrement** (plein écran zoomable),
+  « Ajouter une page » enchaîne les feuilles, on peut réordonner et supprimer,
+  puis enregistrer **un seul PDF multi-pages** ou les images une par une,
+  dans `Téléchargements / SmartPrinter Scans`. Si le firmware refuse le JPEG,
+  repli automatique en PDF rendu localement.
+- **Imprimer** : PDF ou image, mais **jamais à l'aveugle**. Un contrôle
+  pré-impression réel exige trois réponses IPP propres de suite (stabilité,
+  latence, réveil si veille), lit l'état, le papier, le capot, l'encre et les
+  alertes, puis donne un **feu vert / orange / rouge** : en rouge, l'envoi
+  direct est bloqué. Le fichier part en une fois, l'acceptation du travail
+  est vérifiée, le travail est suivi jusqu'au bout, et **rien n'est jamais
+  renvoyé automatiquement** — pour ne pas gâcher une deuxième page.
+  Le framework d'impression d'Android reste disponible en repli.
 - **Diagnostic** : teste LEDM, CDM, eSCL et IPP, affiche les réponses brutes,
   rapport copiable et partageable. C'est ce rapport qu'il faut envoyer si un
   écran reste vide.
@@ -66,11 +81,11 @@ exposé : l'application le dit clairement au lieu d'inventer un chiffre.
 
 ## État des tests
 
-Testé en local, **pas sur la vraie imprimante** (aucun test n'a encore été
-fait dessus) :
+La v1 a été confirmée sur une vraie imprimante (scan et lecture d'état OK) ;
+les flux réseau v1 sont inchangés. La v2 est testée en local :
 
 - compilation complète, APK signé et vérifié (`apksigner verify`) ;
-- **41 tests automatisés** (`test/run-tests.sh`) : parsers LEDM et CDM sur
+- **198 tests automatisés** (41 v1, 79 textes/PDF, 78 pré-impression) (`test/run-tests.sh`) : parsers LEDM et CDM sur
   réponses d'exemple, cartouches, compteurs, alertes, JSON invalide, calcul
   Instant Ink, flux de scan eSCL complet avec attente, IPP binaire
   (Get-Printer-Attributes et Print-Job), imprimante absente ;
@@ -98,7 +113,7 @@ Prérequis : JDK 17, SDK Android (platform 34, build-tools 34). Pas de Gradle.
 
 ```sh
 ./build.sh          # produit SmartPrinter.apk
-./test/run-tests.sh # 41 tests locaux
+./test/run-tests.sh # 198 tests locaux
 ```
 
 Les chemins se surchargent par `JAVA_HOME`, `ANDROID_JAR` et `BUILD_TOOLS`.
@@ -107,7 +122,12 @@ Les chemins se surchargent par `JAVA_HOME`, `ANDROID_JAR` et `BUILD_TOOLS`.
 
 ```
 src/app/smartprinter/
-  MainActivity.java   interface (français, 5 écrans)
+  MainActivity.java   interface v2 (nav du bas, clair/sombre)
+  Ui.java             composants et icônes dessinés maison
+  I18n.java           français / anglais / espagnol
+  StatusText.java     états et alertes en phrases claires
+  Pdf.java            PDF multi-pages depuis les scans
+  Preflight.java      contrôle pré-impression et suivi de job
   PrinterApi.java     lecture LEDM + CDM, parsers tolérants
   Escl.java           scan eSCL
   Ipp.java            client IPP 1.1 (RFC 8010/8011)
