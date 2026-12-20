@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/banniere.svg" alt="SmartPrinter — ton imprimante sur ton réseau local, zéro cloud" width="100%">
+</p>
+
 # SmartPrinter
 
 Mini-application Android qui remplace l'application HP officielle pour les
@@ -8,6 +12,23 @@ Code écrit de zéro (Java natif, aucune dépendance, 109 Ko d'APK), à partir d
 protocoles réseau publics ou observés de ces imprimantes : LEDM
 (`/DevMgmt/*.xml`), CDM (`https://<ip>/cdm/…`), eSCL (scan) et IPP
 (impression). Aucun code repris d'un autre projet.
+
+## Aperçus
+
+<p align="center">
+  <img src="assets/accueil-clair.svg" alt="Accueil, thème clair : état, anneaux d'encre, forfait pages" width="205">
+  <img src="assets/accueil-sombre.svg" alt="Accueil, thème sombre" width="205">
+  <img src="assets/scan.svg" alt="Scan multi-pages : aperçu des pages avant d'enregistrer un seul PDF" width="205">
+  <img src="assets/impression.svg" alt="Contrôle avant impression : feu vert, connexion stable, rien qui bloque" width="205">
+</p>
+
+<p align="center">
+  <sub>Accueil clair · Accueil sombre · Scan multi-pages · Feu vert avant d'imprimer</sub>
+</p>
+
+*Aperçus rendus par code (`assets/render_previews.py`, palette et textes de
+la vraie interface, données d'exemple) : pas d'émulateur Android sur la
+machine de développement, donc pas encore de captures d'appareil.*
 
 ## Installer
 
